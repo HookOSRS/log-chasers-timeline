@@ -24,9 +24,14 @@ clan events.
   diffs against prior state, writes/updates files under `data/`.
 - `index.html` — the entire frontend (markup, CSS, and JS in one file).
 - `data/items.json` — item id → item name map (from TempleOSRS `collection-log/items.php`).
+- `data/categories.json` — collection log tabs → pages → ordered item ids (from TempleOSRS
+  `collection-log/categories.php`), used by the "Collection log" view. Kept as is if the fetch fails.
+- `data/last_sync.json` — player → last TempleOSRS sync time (UTC) as of the latest run.
+- `fonts/` — RuneScape fonts (RuneStar, CC0) for the "Collection log" view.
 - `data/clan_history.json` — ordered list of snapshot `runs`; each run has a `timestamp`,
   `members_added`, `members_removed`, and `member_deltas` (player → itemId → amount gained
-  since the previous run). This is the file the frontend loads for the timeline view.
+  since the previous run), and `member_syncs` (player → `[previous sync, current sync]` for each
+  member with gains; absent on older runs). The frontend loads this file on startup.
 - `data/members/<player>.json` — per-player history as a list of `snapshots`, each storing only
   the *changed* items for that snapshot (delta-encoded, not a full item map — see
   `diffChangedItems`/`reconstructItems` in `download.js`).
@@ -59,6 +64,12 @@ clan events.
 - On a member's *first-ever* appearance with existing items, those items are recorded as a
   baseline snapshot, not as "gains" — avoids crediting a burst of fake item gains when a player's
   collection log first becomes visible/synced on TempleOSRS.
+- The "Collection log" view totals the clan's `member_deltas` per year. A gain counts only when the
+  member's previous and current sync (`member_syncs`) fall in the same UTC year, so a gain spanning
+  New Year counts in neither. See `gainYear()` in `index.html`.
+- The Gilded rank is 90% of all unique log items rounded down to the nearest 25, computed from
+  `categories.json`. See `clRanks()` in `index.html`.
 - Frontend routing is hash-based (`#/timeline`, `#/snapshot/<ts>`, `#/members`,
-  `#/member/<player>/<ts>`, `#/events`, `#/event/<slug>`), parsed/dispatched in `parseRoute()` /
+  `#/member/<player>/<ts>`, `#/events`, `#/event/<slug>`,
+  `#/collection-log/<year>/<tab>/<page>`), parsed/dispatched in `parseRoute()` /
   `applyRoute()` in `index.html`. There is no server-side routing to configure.

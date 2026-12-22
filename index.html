@@ -60,16 +60,17 @@
       flex-shrink: 0;
     }
     .tab-btn {
-      flex: 1;
+      flex: 1 1 auto;
+      white-space: nowrap;
       padding: 9px 0;
       background: none;
       border: none;
       border-bottom: 2px solid transparent;
       color: var(--muted);
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
     }
     .tab-btn.active {
@@ -310,6 +311,11 @@
       gap: 3px 16px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.5);
     }
+    #tooltip .tt-title {
+      grid-area: 1 / 1 / 2 / -1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
     #tooltip .tt-row {
       white-space: nowrap;
     }
@@ -325,6 +331,174 @@
       display: block;
     }
     .back-btn:hover { color: var(--text); }
+
+    /* Collection log (OSRS interface). One CSS pixel per game pixel; never scaled. */
+    @font-face { font-family: 'RS Plain 11'; src: url('fonts/RuneScape-Plain-11.ttf'); }
+    @font-face { font-family: 'RS Plain 12'; src: url('fonts/RuneScape-Plain-12.ttf'); }
+    @font-face { font-family: 'RS Bold 12'; src: url('fonts/RuneScape-Bold-12.ttf'); }
+    .layout.cl-mode { flex-direction: column; }
+    .cl-mode .left-panel { width: 100%; border-right: none; }
+    .cl-mode .tabs { padding-right: calc(100% - 280px); }
+    .cl-mode .panel-body { display: none; }
+    .cl-mode .right-panel { min-height: 0; }
+    .cl-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .cl-years {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 10px;
+      padding: 8px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .cl-years select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 4px 8px;
+    }
+    .cl-stage {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+    .cl-frame {
+      --cl-orange: #ff981f;
+      --cl-green: #0dc10d;
+      --cl-line: #5b5345;
+      width: 500px;
+      max-width: 100%;
+      /* Centered on a whole pixel, or every sprite blurs at odd window widths. */
+      margin-left: max(0px, calc(50% - 250px));
+      margin-left: max(0px, round(down, calc(50% - 250px), 1px));
+      /* Its own layer turns off subpixel (ClearType) smoothing, which tints the pixel fonts. */
+      will-change: transform;
+      padding: 5px;
+      font: 16px/16px 'RS Plain 12', sans-serif;
+      color: var(--cl-orange);
+      text-shadow: 1px 1px 0 #000;
+      user-select: none;
+      -webkit-font-smoothing: none;
+      background-color: #1c1c1a;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='5' shape-rendering='crispEdges'%3E%3Cpath fill='%230e0e0c' d='M0 0h6v1H0zM1 2h2v2H1z'/%3E%3Cpath fill='%233f403c' d='M4 2h1v1H4zM3 4h1v1H3z'/%3E%3C/svg%3E");
+    }
+    .cl-frame.cl-pages { height: 314px; }
+    .cl-inner { height: 100%; display: flex; flex-direction: column; }
+    .cl-bar, .cl-body {
+      border: 1px solid #535451;
+      background-color: #494034;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .06' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 .7 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .cl-bar { height: 25px; margin-bottom: 4px; display: flex; align-items: center; padding: 0 1px; gap: 5px; flex-shrink: 0; position: relative; }
+    .cl-title { position: absolute; inset: 0 24px; line-height: 24px; text-align: center; font-family: 'RS Bold 12', sans-serif; white-space: nowrap; pointer-events: none; }
+    .cl-frame button { font: inherit; color: inherit; text-shadow: inherit; border: none; background: none; cursor: pointer; padding: 0; }
+    .cl-frame button:focus-visible, .cl-frame input:focus-visible { outline: 1px solid #ffff00; outline-offset: -1px; }
+    .cl-frame .cl-icon-btn {
+      width: 21px; height: 21px; flex-shrink: 0; position: relative; z-index: 1;
+      border: 1px solid #000;
+      background: #6f6248;
+      box-shadow: inset 1px 1px 0 #94866b, inset -1px -1px 0 #4a402f;
+    }
+    .cl-icon-btn:hover { filter: brightness(1.2); }
+    .cl-icon-btn svg { display: block; margin: auto; }
+    .cl-frame .cl-close { margin-left: auto; }
+    .cl-frame .cl-corners {
+      border: 1px solid #000;
+      background:
+        linear-gradient(135deg, #888779 6px, transparent 6px) top left,
+        linear-gradient(225deg, #888779 6px, transparent 6px) top right,
+        linear-gradient(45deg, #888779 6px, transparent 6px) bottom left,
+        linear-gradient(315deg, #888779 6px, transparent 6px) bottom right;
+      background-size: 50% 50%;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 0 1px #6b6455, inset -2px -2px 0 #2f2a22;
+      border-radius: 2px;
+    }
+    .cl-search { width: 70px; height: 21px; position: relative; z-index: 1; display: flex; align-items: center; }
+    .cl-search input {
+      width: 100%; height: 100%; padding: 0 6px 0 22px;
+      background: none; border: none; outline: none;
+      font: 16px/16px 'RS Plain 11', sans-serif; color: #fff; text-shadow: inherit;
+    }
+    .cl-search input::placeholder { color: #c8c8c8; opacity: 1; }
+    .cl-search input::-webkit-search-cancel-button { display: none; }
+    .cl-search svg { position: absolute; left: 8px; pointer-events: none; }
+    .cl-search:focus-within { width: 110px; background-color: #3e3529; }
+
+    .cl-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .cl-tabs { display: flex; gap: 4px; padding: 1px 1px 0; flex-shrink: 0; }
+    .cl-frame .cl-tab {
+      flex: 0 1 93px; min-width: 0; height: 20px;
+      color: var(--cl-orange);
+      background: #28251e;
+      border: 1px solid var(--cl-line);
+      border-bottom: none;
+      border-radius: 4px 4px 0 0;
+    }
+    .cl-frame .cl-tab.active { background: #3e3529; }
+    .cl-frame .cl-tab:hover { background: #4d4436; }
+    .cl-frame .cl-done { color: var(--cl-green); }
+    .cl-cols { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--cl-line); }
+    .cl-list { width: 199px; flex-shrink: 0; overflow-y: scroll; }
+    .cl-frame .cl-row { display: block; width: 100%; height: 15px; line-height: 15px; padding-left: 2px; text-align: left; white-space: nowrap; overflow: hidden; }
+    .cl-row:nth-child(odd) { background: rgba(255,255,255,.07); }
+    .cl-frame .cl-row:hover { background: rgba(255,255,255,.14); }
+    .cl-frame .cl-row.active { background: #6f675e; }
+    .cl-none { padding: 4px; color: #c8c8c8; }
+    .cl-page { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--cl-line); }
+    .cl-page-head { height: 46px; padding: 1px 7px 0; border-bottom: 1px solid var(--cl-line); flex-shrink: 0; }
+    .cl-page-head h2 { font: 16px/16px 'RS Bold 12', sans-serif; }
+    .cl-page-head div { font-family: 'RS Plain 11', sans-serif; line-height: 12px; }
+    .cl-grid { flex: 1; min-height: 0; overflow-y: scroll; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px 6px; padding: 4px 0 4px 7px; }
+    .cl-item { width: 36px; height: 32px; position: relative; font: 16px/16px 'RS Plain 11', sans-serif; color: #ffff00; }
+    .cl-item img, .cl-icon img { display: block; image-rendering: pixelated; }
+    .cl-item.missing img, .cl-item.missing .cl-alt { opacity: .35; }
+    .cl-qty { position: absolute; left: 0; top: -3px; z-index: 1; }
+    .cl-alt { display: block; height: 32px; overflow: hidden; font: 7px/8px system-ui, sans-serif; color: #ddd; padding-top: 9px; overflow-wrap: anywhere; }
+
+    .cl-list, .cl-grid { scrollbar-gutter: stable; }
+    @supports not selector(::-webkit-scrollbar) {
+      .cl-list, .cl-grid { scrollbar-color: #6f6248 #252019; }
+    }
+    .cl-frame ::-webkit-scrollbar { width: 16px; }
+    .cl-frame ::-webkit-scrollbar-track { background: #252019; border: 1px solid #000; }
+    .cl-frame ::-webkit-scrollbar-thumb { background: #61553e; border: 1px solid #000; box-shadow: inset 1px 1px 0 #85775a, inset -1px -1px 0 #473d2c; }
+    .cl-frame ::-webkit-scrollbar-button:single-button { display: block; height: 16px; border: 1px solid #000; background: #6f6248 center no-repeat; }
+    .cl-frame ::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%231c1812' d='M4 1h2v1h1v1h1v1h1v2H8V5H7V4H6v5H4V4H3v1H2v1H1V4h1V3h1V2h1z'/%3E%3C/svg%3E"); }
+    .cl-frame ::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%231c1812' d='M4 9h2V8h1V7h1V6h1V4H8v1H7v1H6V1H4v5H3V5H2V4H1v2h1v1h1v1h1z'/%3E%3C/svg%3E"); }
+
+    /* Collection log overview */
+    .cl-ov { padding: 17px 5px 10px; }
+    .cl-boxes { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .cl-frame .cl-box { width: 90px; height: 81px; display: flex; flex-direction: column; position: relative; color: var(--cl-orange); }
+    .cl-frame .cl-box:hover { background-color: rgba(255,255,255,.06); }
+    .cl-box > span { display: block; text-align: center; }
+    .cl-box .cl-name { height: 16px; }
+    .cl-icon { height: 32px; display: block; }
+    .cl-box .cl-icon img { margin: 0 auto; }
+    .cl-box .cl-count { color: #ffff00; line-height: 14px; }
+    .cl-box.cl-done .cl-count { color: var(--cl-green); }
+    .cl-frame .cl-seg { height: 7px; margin: 3px 8px 0; display: flex; gap: 1px; background: #000; padding: 1px; }
+    .cl-seg i { flex: 1; background: linear-gradient(#ffff00, #ffff00) left / var(--f) 100% no-repeat #252019; }
+    .cl-box.cl-done .cl-seg i { background-image: linear-gradient(var(--cl-green), var(--cl-green)); }
+    .cl-ranks { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+    .cl-staff { width: 50px; height: 50px; flex-shrink: 0; border: 1px solid #000; background: #393228; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--rank); }
+    .cl-staff.empty { --rank: #2f2a22; }
+    .cl-progress { flex: 1; height: 33px; padding: 1px; border: 2px solid #0e0e0c; position: relative; background: linear-gradient(#2d2d2d, #5f5f5f 50%, #2d2d2d); }
+    .cl-progress i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#125c28, #24c153 50%, #125c28); }
+    .cl-progress b { position: absolute; inset: 0; line-height: 29px; text-align: center; font-weight: normal; color: #fff; white-space: nowrap; }
+    .cl-rank-names { display: flex; justify-content: space-between; margin-top: 7px; font-family: 'RS Plain 11', sans-serif; }
+    .cl-rank-names em { font-style: normal; color: #fff; }
+    @media (max-width: 499px) {
+      .cl-list { width: 150px; }
+      .cl-title { inset: 0 24px 0 100px; text-align: right; }
+      .cl-ov-title { inset: 0 24px; text-align: center; font-family: 'RS Plain 11', sans-serif; }
+      .cl-ranks { gap: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -338,6 +512,7 @@
       <button class="tab-btn active" id="tab-timeline" onclick="navigate('#/timeline')">Timeline</button>
       <button class="tab-btn" id="tab-members" onclick="navigate('#/members')">Members</button>
       <button class="tab-btn" id="tab-events" onclick="navigate('#/events')">Events</button>
+      <button class="tab-btn" id="tab-collection-log" onclick="navigate('#/collection-log')">Collection log</button>
     </div>
     <div class="panel-body" id="panel-body">
       <div class="loading">Loading…</div>
@@ -429,6 +604,8 @@ function updateTabButtons(tab) {
   document.getElementById('tab-timeline').classList.toggle('active', tab === 'timeline');
   document.getElementById('tab-members').classList.toggle('active', tab === 'members');
   document.getElementById('tab-events').classList.toggle('active', tab === 'events');
+  document.getElementById('tab-collection-log').classList.toggle('active', tab === 'collection-log');
+  document.querySelector('.layout').classList.toggle('cl-mode', tab === 'collection-log');
 }
 
 function parseRoute() {
@@ -438,6 +615,9 @@ function parseRoute() {
   if (parts[0] === 'snapshot' && parts[1]) return { tab: 'timeline', snapshot: parts[1] };
   if (parts[0] === 'member' && parts[1]) return { tab: 'members', member: parts[1], memberTs: parts[2] || null };
   if (parts[0] === 'event' && parts[1]) return { tab: 'events', eventSlug: parts[1] };
+  if (parts[0] === 'collection-log') {
+    return { tab: 'collection-log', year: parts[1] || null, logTab: parts[2] || null, logPage: parts[3] || null };
+  }
   if (parts[0] === 'members') return { tab: 'members' };
   if (parts[0] === 'events') return { tab: 'events' };
   return { tab: 'timeline' };
@@ -460,6 +640,11 @@ async function applyRoute() {
 
   currentTab = route.tab;
   updateTabButtons(currentTab);
+  hideTooltip();
+  if (currentTab === 'collection-log') {
+    await renderCollectionLog(route);
+    return;
+  }
   renderTab();
 
   if (route.snapshot) {
@@ -553,11 +738,15 @@ function buildItemSummary(memberDeltas) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function showTooltip(e, lines) {
+// Optional: `title` is a heading above all columns, `perColumn` a fixed number of lines per column.
+function showTooltip(e, lines, { title, perColumn } = {}) {
   const t = document.getElementById('tooltip');
   t.innerHTML = lines.map(line => `<div class="tt-row">${line}</div>`).join('');
   t.style.display = 'grid';
   t.style.gridAutoFlow = 'column';
+  // Clear the previous tooltip's layout, or its column widths skew the measurements below.
+  t.style.gridTemplateRows = '';
+  t.style.gridTemplateColumns = '';
 
   // Lay out as a grid sized to fit the viewport: pick the minimum number of
   // columns whose height fits the available vertical space, capped by how
@@ -569,13 +758,20 @@ function showTooltip(e, lines) {
   const maxHeight = Math.max(200, window.innerHeight * 0.7);
   const maxWidth = window.innerWidth * 0.92 - 22;
 
-  const maxRowsForHeight = Math.max(1, Math.floor(maxHeight / rowHeight));
+  const maxRowsForHeight = perColumn || Math.max(1, Math.floor(maxHeight / rowHeight));
   const maxColsForWidth = Math.max(1, Math.floor((maxWidth + gap) / (colWidth + gap)));
   const columns = Math.min(maxColsForWidth, Math.max(1, Math.ceil(lines.length / maxRowsForHeight)));
-  const rowsPerColumn = Math.ceil(lines.length / columns);
+  const evenRows = Math.ceil(lines.length / columns);
+  const rowsPerColumn = perColumn ? Math.min(lines.length, Math.max(perColumn, evenRows)) : evenRows;
 
-  t.style.gridTemplateRows = `repeat(${rowsPerColumn}, auto)`;
-  t.style.gridTemplateColumns = `repeat(${columns}, ${colWidth}px)`;
+  t.style.gridTemplateRows = `repeat(${rowsPerColumn + (title ? 1 : 0)}, auto)`;
+  t.style.gridTemplateColumns = `repeat(${columns}, ${title ? `minmax(${colWidth}px, auto)` : `${colWidth}px`})`;
+  if (title) {
+    const titleEl = document.createElement('div');
+    titleEl.className = 'tt-title';
+    titleEl.textContent = title;
+    t.prepend(titleEl);
+  }
 
   moveTooltip(e);
 }
@@ -1116,6 +1312,393 @@ function renderComparison() {
       </tbody>
     </table>
   `;
+}
+
+// ---- Collection log (whole clan, per year) ----
+
+const CL_TABS = [
+  { key: 'bosses', name: 'Bosses', icon: 12819 },
+  { key: 'raids', name: 'Raids', icon: 20997 },
+  { key: 'clues', name: 'Clues', icon: 23182 },
+  { key: 'minigames', name: 'Minigames', icon: 4509 },
+  { key: 'other', name: 'Other', icon: 21439 },
+];
+
+// Page names that can't be derived from the TempleOSRS category key.
+const CL_PAGE_NAMES = {
+  chaos_druids: 'Elder Chaos Druids',
+  champions_challenge: "Champion's Challenge",
+  giants_foundry: "Giants' Foundry",
+  gloughs_experiments: "Glough's Experiments",
+  hueycoatl: 'The Hueycoatl',
+  kree_arra: "Kree'arra",
+  kril_tsutsaroth: "K'ril Tsutsaroth",
+  prison_of_raeun: 'Prison of Ræun',
+  rogues_den: "Rogues' Den",
+  shades_of_mortton: "Shades of Mort'ton",
+  tzhaar: 'TzHaar',
+  vetion_and_calvarion: "Vet'ion and Calvar'ion",
+};
+
+const CL_RANKS = [
+  { name: 'Bronze', at: 100, icon: 30597, color: '#7a5526' },
+  { name: 'Iron', at: 300, icon: 30599, color: '#77706c' },
+  { name: 'Steel', at: 500, icon: 30601, color: '#a39c98' },
+  { name: 'Black', at: 700, icon: 30603, color: '#1c1a1a' },
+  { name: 'Mithril', at: 900, icon: 30605, color: '#46467c' },
+  { name: 'Adamant', at: 1000, icon: 30607, color: '#44694a' },
+  { name: 'Rune', at: 1100, icon: 30609, color: '#45788a' },
+  { name: 'Dragon', at: 1200, icon: 30611, color: '#8c0719' },
+];
+// Items the clan received at most this many times list who got them on hover.
+const CL_SHOW_PLAYERS_MAX = 50;
+const CL_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+
+let clCategories = null;
+let clSearch = '';
+
+// Gilded is 90% of all unique items, rounded down to the nearest 25, so it grows with the log.
+function clRanks(uniqueItems) {
+  const gilded = Math.floor(uniqueItems * 9 / 10 / 25) * 25;
+  return [...CL_RANKS, { name: 'Gilded', at: gilded, icon: 30613, color: '#e6d60f' }];
+}
+
+function clRankProgress(obtained, uniqueItems) {
+  const ranks = clRanks(uniqueItems);
+  let idx = -1;
+  while (idx + 1 < ranks.length && obtained >= ranks[idx + 1].at) idx++;
+  const from = idx >= 0 ? ranks[idx].at : 0;
+  const to = idx + 1 < ranks.length ? ranks[idx + 1].at : uniqueItems;
+  const fill = to > from ? Math.min(1, (obtained - from) / (to - from)) : 1;
+  return { ranks, idx, to, fill };
+}
+
+// The year a player's gain belongs to, or null if it can't be placed in one year: when they last
+// synced in an earlier year, the items may have been obtained back then. Runs from before
+// `member_syncs` was recorded fall back to the run's own year.
+function gainYear(run, player) {
+  const [from, to] = (run.member_syncs && run.member_syncs[player]) || [];
+  const year = (to || run.timestamp).slice(0, 4);
+  return from && from.slice(0, 4) !== year ? null : year;
+}
+
+function clYears(runs) {
+  const years = new Set(runs.map(r => r.timestamp.slice(0, 4)));
+  return [...years].sort().reverse();
+}
+
+function clYearTotals(runs, year) {
+  const totals = {};
+  for (const run of runs) {
+    for (const [player, deltas] of Object.entries(run.member_deltas || {})) {
+      if (gainYear(run, player) !== year) continue;
+      for (const [itemId, gain] of Object.entries(deltas)) totals[itemId] = (totals[itemId] || 0) + gain;
+    }
+  }
+  return totals;
+}
+
+// Who received an item that year, most first.
+function clItemPlayers(runs, year, itemId) {
+  const players = {};
+  for (const run of runs) {
+    for (const [player, deltas] of Object.entries(run.member_deltas || {})) {
+      if (deltas[itemId] && gainYear(run, player) === year) players[player] = (players[player] || 0) + deltas[itemId];
+    }
+  }
+  return Object.entries(players).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+function clPageName(key) {
+  return CL_PAGE_NAMES[key] || key.split('_')
+    .map((w, i) => i > 0 && /^(of|the|and)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+function buildClLog(categories, totals) {
+  const counted = new Set();
+  const tabs = CL_TABS.map(tab => {
+    const pages = Object.entries(categories[tab.key]).map(([key, items]) => {
+      const obtained = items.filter(id => totals[id] > 0).length;
+      return { key, name: clPageName(key), items, obtained, done: obtained === items.length };
+    });
+    if (tab.key === 'minigames') pages.sort((a, b) => a.name.localeCompare(b.name));
+    // Items listed under several tabs count only in the first, so the tabs add up to the total.
+    const unique = [...new Set(pages.flatMap(p => p.items))].filter(id => !counted.has(id));
+    unique.forEach(id => counted.add(id));
+    return {
+      ...tab, pages,
+      total: unique.length,
+      obtained: unique.filter(id => totals[id] > 0).length,
+      done: pages.every(p => p.done),
+    };
+  });
+  return {
+    tabs, totals,
+    total: counted.size,
+    obtained: [...counted].filter(id => totals[id] > 0).length,
+  };
+}
+
+async function loadCategories() {
+  if (!clCategories) {
+    clCategories = await fetch(`data/categories.json?v=${Date.now()}`).then(r => {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  }
+  return clCategories;
+}
+
+function clEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  if (tag === 'button') el.type = 'button';
+  return el;
+}
+
+function clIcon(itemId, alt) {
+  const img = document.createElement('img');
+  img.alt = alt;
+  img.width = 36;
+  img.height = 32;
+  img.loading = 'lazy';
+  img.addEventListener('error', () => img.replaceWith(clEl('span', 'cl-alt', alt)));
+  img.src = `https://static.runelite.net/cache/item/icon/${itemId}.png`;
+  return img;
+}
+
+// Same as in game: exact below 100,000, then thousands (white) and millions (green).
+function clQuantity(n) {
+  if (n >= 10000000) return { text: Math.floor(n / 1000000) + 'M', color: '#00ff80' };
+  if (n >= 100000) return { text: Math.floor(n / 1000) + 'K', color: '#ffffff' };
+  return { text: String(n), color: '#ffff00' };
+}
+
+async function renderCollectionLog(route) {
+  const panel = document.getElementById('right-panel');
+  if (!clCategories) panel.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    await loadCategories();
+  } catch {
+    if (currentTab === 'collection-log') panel.innerHTML = '<div class="placeholder">Failed to load the collection log.</div>';
+    return;
+  }
+  // The user may have navigated on while the categories were loading.
+  if (JSON.stringify(parseRoute()) !== JSON.stringify(route)) return;
+
+  const years = clYears(clanHistory.runs);
+  const year = years.includes(route.year) ? route.year : years[0];
+  if (!year) {
+    panel.innerHTML = '<div class="placeholder">No snapshots yet.</div>';
+    return;
+  }
+  const log = buildClLog(clCategories, clYearTotals(clanHistory.runs, year));
+  const tab = log.tabs.find(t => t.key === route.logTab);
+  if (!tab) clSearch = '';
+  const page = tab && (tab.pages.find(p => p.key === route.logPage) || tab.pages[0]);
+
+  // Keep the page list where it was when only the selected page changes.
+  const oldList = panel.querySelector('.cl-list');
+  const listState = oldList && { id: oldList.dataset.id, top: oldList.scrollTop };
+
+  const view = clEl('div', 'cl-view');
+  view.appendChild(clYearBar(years, year, route));
+  const stage = clEl('div', 'cl-stage');
+  const frame = clEl('div', 'cl-frame' + (tab ? ' cl-pages' : ''));
+  const inner = clEl('div', 'cl-inner');
+  inner.append(...(tab ? clPagesView(log, tab, page, year) : clOverview(log, year)));
+  frame.appendChild(inner);
+  stage.appendChild(frame);
+  view.appendChild(stage);
+  panel.replaceChildren(view);
+
+  const list = panel.querySelector('.cl-list');
+  if (list) {
+    if (listState && listState.id === list.dataset.id) list.scrollTop = listState.top;
+    const active = list.querySelector('.active');
+    if (active) {
+      if (active.offsetTop < list.scrollTop) list.scrollTop = active.offsetTop;
+      else if (active.offsetTop + 15 > list.scrollTop + list.clientHeight) list.scrollTop = active.offsetTop + 15 - list.clientHeight;
+    }
+  }
+}
+
+function clYearBar(years, year, route) {
+  const bar = clEl('div', 'cl-years');
+  const label = clEl('label', '', 'Year ');
+  const select = document.createElement('select');
+  for (const y of years) select.add(new Option(y, y, false, y === year));
+  select.addEventListener('change', () => navigate(
+    '#/' + ['collection-log', select.value, route.logTab, route.logPage].filter(Boolean).join('/')));
+  label.appendChild(select);
+  bar.appendChild(label);
+  const firstTs = clanHistory.runs[0].timestamp;
+  if (firstTs.startsWith(year)) {
+    const since = parseTs(firstTs).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    bar.appendChild(clEl('span', '', `Partial year: tracking began ${since}`));
+  }
+  return bar;
+}
+
+function clTitleBar(title, titleClass, year, search) {
+  const bar = clEl('div', 'cl-bar');
+  const menu = clEl('button', 'cl-icon-btn');
+  menu.setAttribute('aria-label', 'Overview');
+  menu.innerHTML = '<svg width="11" height="11" shape-rendering="crispEdges"><path fill="#1c1812" d="M0 1h11v2H0zM0 5h11v2H0zM0 9h11v2H0z"/></svg>';
+  menu.addEventListener('click', () => navigate(`#/collection-log/${year}`));
+  const close = clEl('button', 'cl-icon-btn cl-close');
+  close.setAttribute('aria-label', 'Close');
+  close.innerHTML = '<svg width="13" height="13"><path stroke="#1c1812" stroke-width="3" d="M1 1l11 11M12 1L1 12"/></svg>';
+  close.addEventListener('click', () => navigate('#/timeline'));
+  bar.appendChild(menu);
+  if (search) bar.appendChild(search);
+  bar.append(clEl('div', 'cl-title ' + titleClass, title), close);
+  return bar;
+}
+
+function clOverview(log, year) {
+  const body = clEl('div', 'cl-body');
+  const ov = clEl('div', 'cl-ov');
+
+  const boxes = clEl('div', 'cl-boxes');
+  for (const tab of log.tabs) {
+    const box = clEl('button', 'cl-box cl-corners' + (tab.done ? ' cl-done' : ''));
+    const icon = clEl('span', 'cl-icon');
+    icon.appendChild(clIcon(tab.icon, ''));
+    const seg = clEl('span', 'cl-seg');
+    for (let i = 0; i < 4; i++) {
+      const part = document.createElement('i');
+      const fill = Math.max(0, Math.min(1, tab.obtained / tab.total * 4 - i));
+      part.style.setProperty('--f', fill * 100 + '%');
+      seg.appendChild(part);
+    }
+    box.append(clEl('span', 'cl-name', tab.name), icon, clEl('span', 'cl-count', `${tab.obtained}/${tab.total}`), seg);
+    const pagesDone = tab.pages.filter(p => p.done).length;
+    clTooltip(box, `${tab.name}: ${pagesDone}/${tab.pages.length} pages completed`);
+    box.addEventListener('click', () => navigate(`#/collection-log/${year}/${tab.key}`));
+    boxes.appendChild(box);
+  }
+
+  const { ranks, idx, to, fill } = clRankProgress(log.obtained, log.total);
+  const staff = i => {
+    const el = clEl('div', 'cl-staff cl-icon' + (ranks[i] ? '' : ' empty'));
+    if (ranks[i]) {
+      el.style.setProperty('--rank', ranks[i].color);
+      el.appendChild(clIcon(ranks[i].icon, ''));
+      clTooltip(el, `${ranks[i].name}: ${ranks[i].at} items`);
+    }
+    return el;
+  };
+  const rankName = i => {
+    const el = clEl('span');
+    if (ranks[i]) el.append(`${CL_NUMERALS[i]}: `, clEl('em', '', ranks[i].name));
+    return el;
+  };
+  const row = clEl('div', 'cl-ranks');
+  const progress = clEl('div', 'cl-progress');
+  const bar = document.createElement('i');
+  bar.style.width = fill * 100 + '%';
+  progress.append(bar, clEl('b', '', `Collections Logged: ${log.obtained}/${to}`));
+  row.append(staff(idx), progress);
+  if (ranks[idx + 1]) row.appendChild(staff(idx + 1));
+  const names = clEl('div', 'cl-rank-names');
+  names.append(rankName(idx), rankName(idx + 1));
+
+  ov.append(boxes, row, names);
+  body.appendChild(ov);
+  return [clTitleBar(`Collection Log - Overview for ${clanHistory.group_name}`, 'cl-ov-title', year), body];
+}
+
+function clPagesView(log, tab, page, year) {
+  const list = clEl('div', 'cl-list');
+
+  const fillList = () => {
+    const query = clSearch.trim().toLowerCase();
+    list.dataset.id = query ? `search:${query}` : tab.key;
+    const source = query ? log.tabs : [tab];
+    const rows = source.flatMap(t => t.pages
+      .filter(p => !query || p.name.toLowerCase().includes(query)
+        || p.items.some(id => (itemNames[id] || '').toLowerCase().includes(query)))
+      .map(p => {
+        const row = clEl('button', 'cl-row' + (p.done ? ' cl-done' : '') + (p === page ? ' active' : ''), p.name);
+        row.addEventListener('click', () => navigate(`#/collection-log/${year}/${t.key}/${p.key}`));
+        return row;
+      }));
+    list.replaceChildren(...(rows.length ? rows : [clEl('div', 'cl-none', 'No matches')]));
+  };
+  fillList();
+
+  const search = clEl('label', 'cl-search cl-corners');
+  search.innerHTML = '<svg width="11" height="13"><circle cx="4.5" cy="4.5" r="3.5" fill="#9a9a94" stroke="#1c1812"/><path stroke="#1c1812" stroke-width="2" d="M7 8l3 4"/></svg>';
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.placeholder = 'Search';
+  input.setAttribute('aria-label', 'Search pages and items');
+  input.value = clSearch;
+  input.addEventListener('input', () => {
+    clSearch = input.value;
+    fillList();
+    list.scrollTop = 0;
+  });
+  search.appendChild(input);
+
+  const tabs = clEl('div', 'cl-tabs');
+  for (const t of log.tabs) {
+    const btn = clEl('button', 'cl-tab' + (t === tab ? ' active' : '') + (t.done ? ' cl-done' : ''), t.name);
+    btn.addEventListener('click', () => {
+      clSearch = '';
+      navigate(`#/collection-log/${year}/${t.key}`);
+    });
+    tabs.appendChild(btn);
+  }
+
+  const head = clEl('div', 'cl-page-head');
+  const count = clEl('span', '', `${page.obtained}/${page.items.length}`);
+  count.style.color = page.done ? 'var(--cl-green)' : page.obtained ? '#ffff00' : '#ff0000';
+  const obtained = clEl('div', '', 'Obtained: ');
+  obtained.appendChild(count);
+  head.append(clEl('h2', '', page.name), obtained);
+
+  const grid = clEl('div', 'cl-grid');
+  for (const id of page.items) {
+    const amount = log.totals[id] || 0;
+    const name = itemNames[id] || `Item #${id}`;
+    const cell = clEl('div', 'cl-item' + (amount ? '' : ' missing'));
+    cell.appendChild(clIcon(id, name));
+    if (amount > 1) {
+      const q = clQuantity(amount);
+      const qty = clEl('span', 'cl-qty', q.text);
+      qty.style.color = q.color;
+      cell.appendChild(qty);
+    }
+    const label = amount ? `${name} ×${amount.toLocaleString()}` : name;
+    if (amount > 0 && amount <= CL_SHOW_PLAYERS_MAX) {
+      cell.addEventListener('mouseenter', e => showTooltip(e,
+        clItemPlayers(clanHistory.runs, year, id).map(([player, n]) => `${player}: ${n}`),
+        { title: label, perColumn: 10 }));
+      cell.addEventListener('mousemove', moveTooltip);
+      cell.addEventListener('mouseleave', hideTooltip);
+    } else {
+      clTooltip(cell, label);
+    }
+    grid.appendChild(cell);
+  }
+
+  const right = clEl('div', 'cl-page');
+  right.append(head, grid);
+  const cols = clEl('div', 'cl-cols');
+  cols.append(list, right);
+  const body = clEl('div', 'cl-body');
+  body.append(tabs, cols);
+  return [clTitleBar(`Collection Log - ${log.obtained}/${log.total}`, '', year, search), body];
+}
+
+function clTooltip(el, text) {
+  el.addEventListener('mouseenter', e => showTooltip(e, [text]));
+  el.addEventListener('mousemove', moveTooltip);
+  el.addEventListener('mouseleave', hideTooltip);
 }
 
 init();
