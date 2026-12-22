@@ -618,7 +618,7 @@ function parseRoute() {
   if (parts[0] === 'member' && parts[1]) return { tab: 'members', member: parts[1], memberTs: parts[2] || null };
   if (parts[0] === 'event' && parts[1]) return { tab: 'events', eventSlug: parts[1] };
   if (parts[0] === 'collection-log') {
-    return { tab: 'collection-log', year: parts[1] || null, logTab: parts[2] || null, logPage: parts[3] || null };
+    return { tab: 'collection-log', period: parts[1] || null, logTab: parts[2] || null, logPage: parts[3] || null };
   }
   if (parts[0] === 'members') return { tab: 'members' };
   if (parts[0] === 'events') return { tab: 'events' };
@@ -1316,7 +1316,7 @@ function renderComparison() {
   `;
 }
 
-// ---- Collection log (whole clan, per year) ----
+// ---- Collection log (whole clan, per year or up to the end of a month) ----
 
 const CL_TABS = [
   { key: 'bosses', name: 'Bosses', icon: 12819 },
@@ -1375,13 +1375,24 @@ function clRankProgress(obtained, uniqueItems) {
   return { ranks, idx, to, fill };
 }
 
-// The year a player's gain belongs to, or null if it can't be placed in one year: when they last
-// synced in an earlier year, the items may have been obtained back then. Runs from before
-// `member_syncs` was recorded fall back to the run's own year.
-function gainYear(run, player) {
+// The month (YYYY-MM) a player's gain belongs to, or null if it can't be placed in one year: when
+// they last synced in an earlier year, the items may have been obtained back then. Runs from before
+// `member_syncs` was recorded fall back to the run's own time. Daily runs start just after midnight
+// UTC and pick up the previous day, so that fallback is shifted back by a few hours.
+function gainMonth(run, player) {
   const [from, to] = (run.member_syncs && run.member_syncs[player]) || [];
-  const year = (to || run.timestamp).slice(0, 4);
-  return from && from.slice(0, 4) !== year ? null : year;
+  const month = (to || runDay(run)).slice(0, 7);
+  return from && from.slice(0, 4) !== month.slice(0, 4) ? null : month;
+}
+
+function runDay(run) {
+  const time = Date.parse(run.timestamp.replace(/T(\d{2})-(\d{2})-(\d{2})$/, 'T$1:$2:$3Z'));
+  return new Date(time - 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+// A period is a year (YYYY) or a year up to the end of a month (YYYY-MM).
+function inClPeriod(month, period) {
+  return month !== null && month.slice(0, 4) === period.slice(0, 4) && (period.length === 4 || month <= period);
 }
 
 function clYears(runs) {
@@ -1389,23 +1400,30 @@ function clYears(runs) {
   return [...years].sort().reverse();
 }
 
-function clYearTotals(runs, year) {
+// The finished months of a year. The newest month is still in progress, which "Latest" covers.
+function clMonths(runs, year) {
+  const months = new Set(runs.map(r => runDay(r).slice(0, 7)).filter(m => m.startsWith(year)));
+  if (year === clYears(runs)[0]) months.delete(runDay(runs[runs.length - 1]).slice(0, 7));
+  return [...months].sort();
+}
+
+function clTotals(runs, period) {
   const totals = {};
   for (const run of runs) {
     for (const [player, deltas] of Object.entries(run.member_deltas || {})) {
-      if (gainYear(run, player) !== year) continue;
+      if (!inClPeriod(gainMonth(run, player), period)) continue;
       for (const [itemId, gain] of Object.entries(deltas)) totals[itemId] = (totals[itemId] || 0) + gain;
     }
   }
   return totals;
 }
 
-// Who received an item that year, most first.
-function clItemPlayers(runs, year, itemId) {
+// Who received an item in the period, most first.
+function clItemPlayers(runs, period, itemId) {
   const players = {};
   for (const run of runs) {
     for (const [player, deltas] of Object.entries(run.member_deltas || {})) {
-      if (deltas[itemId] && gainYear(run, player) === year) players[player] = (players[player] || 0) + deltas[itemId];
+      if (deltas[itemId] && inClPeriod(gainMonth(run, player), period)) players[player] = (players[player] || 0) + deltas[itemId];
     }
   }
   return Object.entries(players).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -1491,12 +1509,15 @@ async function renderCollectionLog(route) {
   if (JSON.stringify(parseRoute()) !== JSON.stringify(route)) return;
 
   const years = clYears(clanHistory.runs);
-  const year = years.includes(route.year) ? route.year : years[0];
+  const [routeYear] = (route.period || '').split('-');
+  const year = years.includes(routeYear) ? routeYear : years[0];
   if (!year) {
     panel.innerHTML = '<div class="placeholder">No snapshots yet.</div>';
     return;
   }
-  const log = buildClLog(clCategories, clYearTotals(clanHistory.runs, year));
+  const months = clMonths(clanHistory.runs, year);
+  const period = months.includes(route.period) ? route.period : year;
+  const log = buildClLog(clCategories, clTotals(clanHistory.runs, period));
   const tab = log.tabs.find(t => t.key === route.logTab);
   if (!tab) clSearch = '';
   const page = tab && (tab.pages.find(p => p.key === route.logPage) || tab.pages[0]);
@@ -1506,11 +1527,11 @@ async function renderCollectionLog(route) {
   const listState = oldList && { id: oldList.dataset.id, top: oldList.scrollTop };
 
   const view = clEl('div', 'cl-view');
-  view.appendChild(clYearBar(years, year, route));
+  view.appendChild(clPeriodBar(years, months, period, route));
   const stage = clEl('div', 'cl-stage');
   const frame = clEl('div', 'cl-frame' + (tab ? ' cl-pages' : ''));
   const inner = clEl('div', 'cl-inner');
-  inner.append(...(tab ? clPagesView(log, tab, page, year) : clOverview(log, year)));
+  inner.append(...(tab ? clPagesView(log, tab, page, period) : clOverview(log, period)));
   frame.appendChild(inner);
   stage.appendChild(frame);
   view.appendChild(stage);
@@ -1527,15 +1548,24 @@ async function renderCollectionLog(route) {
   }
 }
 
-function clYearBar(years, year, route) {
+function clMonthName(month) {
+  return new Date(month + '-01T00:00:00Z').toLocaleDateString('en', { month: 'long', timeZone: 'UTC' });
+}
+
+function clPeriodBar(years, months, period, route) {
+  const year = period.slice(0, 4);
   const bar = clEl('div', 'cl-years');
-  const label = clEl('label', '', 'Year ');
-  const select = document.createElement('select');
-  for (const y of years) select.add(new Option(y, y, false, y === year));
-  select.addEventListener('change', () => navigate(
-    '#/' + ['collection-log', select.value, route.logTab, route.logPage].filter(Boolean).join('/')));
-  label.appendChild(select);
-  bar.appendChild(label);
+  const picker = (text, options, selected) => {
+    const label = clEl('label', '', text + ' ');
+    const select = document.createElement('select');
+    for (const [value, name] of options) select.add(new Option(name, value, false, value === selected));
+    select.addEventListener('change', () => navigate(
+      '#/' + ['collection-log', select.value, route.logTab, route.logPage].filter(Boolean).join('/')));
+    label.appendChild(select);
+    bar.appendChild(label);
+  };
+  picker('Year', years.map(y => [y, y]), year);
+  picker('Month', [[year, year === years[0] ? 'Latest' : 'Full year'], ...months.map(m => [m, 'End of ' + clMonthName(m)])], period);
   const firstTs = clanHistory.runs[0].timestamp;
   if (firstTs.startsWith(year)) {
     const since = parseTs(firstTs).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -1544,12 +1574,12 @@ function clYearBar(years, year, route) {
   return bar;
 }
 
-function clTitleBar(title, titleClass, year, search) {
+function clTitleBar(title, titleClass, period, search) {
   const bar = clEl('div', 'cl-bar');
   const menu = clEl('button', 'cl-icon-btn');
   menu.setAttribute('aria-label', 'Overview');
   menu.innerHTML = '<svg width="11" height="11" shape-rendering="crispEdges"><path fill="#1c1812" d="M0 1h11v2H0zM0 5h11v2H0zM0 9h11v2H0z"/></svg>';
-  menu.addEventListener('click', () => navigate(`#/collection-log/${year}`));
+  menu.addEventListener('click', () => navigate(`#/collection-log/${period}`));
   const close = clEl('button', 'cl-icon-btn cl-close');
   close.setAttribute('aria-label', 'Close');
   close.innerHTML = '<svg width="13" height="13"><path stroke="#1c1812" stroke-width="3" d="M1 1l11 11M12 1L1 12"/></svg>';
@@ -1560,7 +1590,7 @@ function clTitleBar(title, titleClass, year, search) {
   return bar;
 }
 
-function clOverview(log, year) {
+function clOverview(log, period) {
   const body = clEl('div', 'cl-body');
   const ov = clEl('div', 'cl-ov');
 
@@ -1579,7 +1609,7 @@ function clOverview(log, year) {
     box.append(clEl('span', 'cl-name', tab.name), icon, clEl('span', 'cl-count', `${tab.obtained}/${tab.total}`), seg);
     const pagesDone = tab.pages.filter(p => p.done).length;
     clTooltip(box, `${tab.name}: ${pagesDone}/${tab.pages.length} pages completed`);
-    box.addEventListener('click', () => navigate(`#/collection-log/${year}/${tab.key}`));
+    box.addEventListener('click', () => navigate(`#/collection-log/${period}/${tab.key}`));
     boxes.appendChild(box);
   }
 
@@ -1610,10 +1640,10 @@ function clOverview(log, year) {
 
   ov.append(boxes, row, names);
   body.appendChild(ov);
-  return [clTitleBar(`Collection Log - Overview for ${clanHistory.group_name}`, 'cl-ov-title', year), body];
+  return [clTitleBar(`Collection Log - Overview for ${clanHistory.group_name}`, 'cl-ov-title', period), body];
 }
 
-function clPagesView(log, tab, page, year) {
+function clPagesView(log, tab, page, period) {
   const list = clEl('div', 'cl-list');
 
   const fillList = () => {
@@ -1625,7 +1655,7 @@ function clPagesView(log, tab, page, year) {
         || p.items.some(id => (itemNames[id] || '').toLowerCase().includes(query)))
       .map(p => {
         const row = clEl('button', 'cl-row' + (p.done ? ' cl-done' : '') + (p === page ? ' active' : ''), p.name);
-        row.addEventListener('click', () => navigate(`#/collection-log/${year}/${t.key}/${p.key}`));
+        row.addEventListener('click', () => navigate(`#/collection-log/${period}/${t.key}/${p.key}`));
         return row;
       }));
     list.replaceChildren(...(rows.length ? rows : [clEl('div', 'cl-none', 'No matches')]));
@@ -1651,7 +1681,7 @@ function clPagesView(log, tab, page, year) {
     const btn = clEl('button', 'cl-tab' + (t === tab ? ' active' : '') + (t.done ? ' cl-done' : ''), t.name);
     btn.addEventListener('click', () => {
       clSearch = '';
-      navigate(`#/collection-log/${year}/${t.key}`);
+      navigate(`#/collection-log/${period}/${t.key}`);
     });
     tabs.appendChild(btn);
   }
@@ -1678,7 +1708,7 @@ function clPagesView(log, tab, page, year) {
     const label = amount ? `${name} ×${amount.toLocaleString()}` : name;
     if (amount > 0 && amount <= CL_SHOW_PLAYERS_MAX) {
       cell.addEventListener('mouseenter', e => showTooltip(e,
-        clItemPlayers(clanHistory.runs, year, id).map(([player, n]) => `${player}: ${n}`),
+        clItemPlayers(clanHistory.runs, period, id).map(([player, n]) => `${player}: ${n}`),
         { title: label, perColumn: 10 }));
       cell.addEventListener('mousemove', moveTooltip);
       cell.addEventListener('mouseleave', hideTooltip);
@@ -1694,7 +1724,7 @@ function clPagesView(log, tab, page, year) {
   cols.append(list, right);
   const body = clEl('div', 'cl-body');
   body.append(tabs, cols);
-  return [clTitleBar(`Collection Log - ${log.obtained}/${log.total}`, '', year, search), body];
+  return [clTitleBar(`Collection Log - ${log.obtained}/${log.total}`, '', period, search), body];
 }
 
 function clTooltip(el, text) {

@@ -66,10 +66,11 @@ clan events.
   collection log first becomes visible/synced on TempleOSRS.
 - The "Collection log" view totals the clan's `member_deltas` per year. A gain counts only when the
   member's previous and current sync (`member_syncs`) fall in the same UTC year, so a gain spanning
-  New Year counts in neither. See `gainYear()` in `index.html`.
+  New Year counts in neither. Picking a month shows the same year up to that month's end (UTC).
+  See `gainMonth()` and `clTotals()` in `index.html`.
 - The Gilded rank is 90% of all unique log items rounded down to the nearest 25, computed from
   `categories.json`. See `clRanks()` in `index.html`.
 - Frontend routing is hash-based (`#/timeline`, `#/snapshot/<ts>`, `#/members`,
   `#/member/<player>/<ts>`, `#/events`, `#/event/<slug>`,
-  `#/collection-log/<year>/<tab>/<page>`), parsed/dispatched in `parseRoute()` /
+  `#/collection-log/<YYYY or YYYY-MM>/<tab>/<page>`), parsed/dispatched in `parseRoute()` /
   `applyRoute()` in `index.html`. There is no server-side routing to configure.
