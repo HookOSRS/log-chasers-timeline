@@ -56,26 +56,32 @@
     }
     .tabs {
       display: flex;
-      border-bottom: 1px solid var(--border);
+      align-self: stretch;
+      margin-left: 12px;
       flex-shrink: 0;
     }
     .tab-btn {
-      flex: 1 1 auto;
       white-space: nowrap;
-      padding: 9px 0;
+      padding: 2px 12px 0;
       background: none;
       border: none;
       border-bottom: 2px solid transparent;
       color: var(--muted);
       cursor: pointer;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
+    .tab-btn:hover { color: var(--text); }
     .tab-btn.active {
       color: var(--text);
       border-bottom-color: var(--accent);
+    }
+    @media (max-width: 640px) {
+      header { height: auto; flex-wrap: wrap; gap: 0 12px; padding: 10px 8px 0; }
+      .tabs { width: 100%; margin: 4px 0 0; }
+      .tab-btn { flex: 1 1 auto; padding: 8px 0; font-size: 11px; }
     }
     .panel-body { overflow-y: auto; flex: 1; }
 
@@ -336,11 +342,7 @@
     @font-face { font-family: 'RS Plain 11'; src: url('fonts/RuneScape-Plain-11.ttf'); }
     @font-face { font-family: 'RS Plain 12'; src: url('fonts/RuneScape-Plain-12.ttf'); }
     @font-face { font-family: 'RS Bold 12'; src: url('fonts/RuneScape-Bold-12.ttf'); }
-    .layout.cl-mode { flex-direction: column; }
-    .cl-mode .left-panel { width: 100%; border-right: none; }
-    .cl-mode .tabs { padding-right: calc(100% - 280px); }
-    .cl-mode .panel-body { display: none; }
-    .cl-mode .right-panel { min-height: 0; }
+    .cl-mode .left-panel { display: none; }
     .cl-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .cl-years {
       display: flex;
@@ -505,15 +507,15 @@
 <header>
   <h1 id="group-name">Loading…</h1>
   <span class="meta" id="header-meta"></span>
+  <nav class="tabs">
+    <button class="tab-btn active" id="tab-timeline" onclick="navigate('#/timeline')">Timeline</button>
+    <button class="tab-btn" id="tab-members" onclick="navigate('#/members')">Members</button>
+    <button class="tab-btn" id="tab-events" onclick="navigate('#/events')">Events</button>
+    <button class="tab-btn" id="tab-collection-log" onclick="navigate('#/collection-log')">Collection log</button>
+  </nav>
 </header>
 <div class="layout">
   <div class="left-panel">
-    <div class="tabs">
-      <button class="tab-btn active" id="tab-timeline" onclick="navigate('#/timeline')">Timeline</button>
-      <button class="tab-btn" id="tab-members" onclick="navigate('#/members')">Members</button>
-      <button class="tab-btn" id="tab-events" onclick="navigate('#/events')">Events</button>
-      <button class="tab-btn" id="tab-collection-log" onclick="navigate('#/collection-log')">Collection log</button>
-    </div>
     <div class="panel-body" id="panel-body">
       <div class="loading">Loading…</div>
     </div>
